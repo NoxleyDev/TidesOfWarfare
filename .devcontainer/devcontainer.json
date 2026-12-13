@@ -1,0 +1,21 @@
+{
+  "name": "TidesOfWarfare preview",
+  "image": "mcr.microsoft.com/devcontainers/base:bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24.15.0",
+      "nodeGypDependencies": true
+    }
+  },
+  "forwardPorts": [9000],
+  "portsAttributes": {
+    "9000": {
+      "label": "TidesOfWarfare preview",
+      "onAutoForward": "openBrowser",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "npm install --global npm@12.1.0 && HUSKY=0 npm ci",
+  "postStartCommand": "bash .devcontainer/start-preview.sh",
+  "remoteUser": "vscode"
+}
