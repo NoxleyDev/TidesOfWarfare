@@ -126,7 +126,12 @@ export class LangSelector extends LitElement {
     // changes their Steam language sees the game follow.
     const browserLocale = this.defaultLocale();
     const savedLang = localStorage.getItem("lang");
-    const userLang = this.getClosestSupportedLang(savedLang ?? browserLocale);
+    // Debug-key mode is temporary tooling. Don't let it persist across
+    // launches as the normal interface language.
+    if (savedLang === "debug") localStorage.removeItem("lang");
+    const userLang = this.getClosestSupportedLang(
+      savedLang === "debug" ? browserLocale : (savedLang ?? browserLocale),
+    );
 
     const [defaultTranslations, translations] = await Promise.all([
       this.loadLanguage("en"),
