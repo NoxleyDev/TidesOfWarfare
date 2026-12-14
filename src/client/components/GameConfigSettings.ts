@@ -41,7 +41,7 @@ function cardClass(active: boolean, extra = ""): string {
 }
 
 const CARD_LABEL_CLASS =
-  "text-xs uppercase font-bold tracking-wider leading-tight break-words hyphens-auto";
+  "text-xs uppercase font-bold tracking-wider leading-tight break-words hyphens-auto text-center [overflow-wrap:anywhere]";
 
 const DIFFICULTY_OPTIONS = Object.entries(Difficulty).filter(([key]) =>
   isNaN(Number(key)),
