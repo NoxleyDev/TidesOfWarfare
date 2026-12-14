@@ -1,3 +1,4 @@
+import { assetUrl } from "@openfront/shared/AssetUrls";
 import { LitElement, html } from "lit";
 import { customElement } from "lit/decorators.js";
 
@@ -15,12 +16,14 @@ export class PlayPage extends LitElement {
       >
         <!-- Mobile title; desktop uses the fixed header above the page. -->
         <header
-          class="lg:hidden sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-md border-b border-white/10 pt-[env(safe-area-inset-top)]"
+          class="sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-md border-b border-white/10 pt-[env(safe-area-inset-top)]"
         >
           <div class="min-h-14 flex items-center justify-center px-4 py-3">
-            <h1 class="text-lg font-black uppercase tracking-[0.16em] text-white text-center">
-              Tides of Warfare
-            </h1>
+            <img
+              src=${assetUrl("images/TidesOfWarfareLogo.png")}
+              alt="Tides of Warfare"
+              class="h-auto w-full max-w-[28rem] object-contain"
+            />
           </div>
         </header>
 
