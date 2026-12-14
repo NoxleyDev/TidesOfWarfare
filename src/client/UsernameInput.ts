@@ -639,11 +639,8 @@ export class UsernameInput extends LitElement {
     this.refreshClaimGrace();
     // userMeResponse is dispatched once and can fire before this connects.
     // Cached, so this re-reads that response rather than refetching.
-    void getUserMe().then((me) => {
-      if (this.userMe !== null) return;
-      this.userMe = me;
-      this.applyVerifiedPreference();
-    });
+    // Single-player identity is stored locally; no account lookup is required.
+    this.userMe = false;
     // Captured before loadStoredUsername(), which — when nothing is stored —
     // fills in a fresh anon username AND persists it immediately. Checking
     // localStorage afterwards would therefore never see it as empty.
@@ -660,63 +657,9 @@ export class UsernameInput extends LitElement {
     // reloads the whole page — falls back to a fresh guest username instead of
     // keeping the account name. addAuthListener only fires on login; portals
     // refresh the page on logout, so there is no logout event to handle.
-    gamePortal.getUsername().then((username) => {
-      if (username) {
-        this.baseUsername = clampUsername(username);
-        this.usernameIsGenerated = false;
-        this.validateAndStore();
-      }
-    });
-    gamePortal.addAuthListener((user) => {
-      if (user) {
-        this.baseUsername = clampUsername(user.username);
-        this.usernameIsGenerated = false;
-        this.validateAndStore();
-      }
-    });
-    // Seed the in-game name from the Steam persona whenever the name in hand
-    // is one we generated. Unlike the portals, Steam persists normally (see
-    // validateAndStore's onGamePortal guard), and there's no logout event to
-    // handle since the Steam identity is fixed for the session.
-    if (reseedable) {
-      // The anon name loadStoredUsername() just generated. Only overwrite it if
-      // the player hasn't typed their own name while getUser() was in flight,
-      // so a late Steam result never clobbers a name they entered.
-      const generated = this.baseUsername;
-      // Store the seeding promise so the join path can await it (see
-      // whenSeeded). The chain never rejects — on any failure we keep the
-      // generated name — so awaiting it can only delay, never block, a join.
-      this.steamSeedReady = steamSDK
-        .getUser()
-        .then((user) => {
-          // Both halves matter. The text check catches the player typing
-          // while getUser() was in flight; the ownership flag catches them
-          // typing and then restoring the same text, which leaves the name
-          // looking untouched but makes it theirs (see handleUsernameChange).
-          if (this.baseUsername !== generated) return;
-          if (!this.usernameIsGenerated) return;
-          this.persona = user?.name ?? null;
-          // storedName is deliberately null: whatever is stored is a name we
-          // generated, which this is entitled to replace. So this is branch 3
-          // then 4 — the sanitised persona, or the same generated name back
-          // when none of it survives. Either way the player can start a game.
-          const seeded = resolvePlayerName({
-            verifiedName: null,
-            verifiedOptIn: false,
-            storedName: null,
-            persona: this.persona,
-            generatedName: generated,
-          });
-          this.baseUsername = seeded.name;
-          // Still ours if nothing of the persona survived, so a later launch
-          // (or a renamed Steam account) gets another go at it.
-          this.usernameIsGenerated = seeded.source === "generated";
-          this.validateAndStore();
-        })
-        .catch(() => {
-          // Swallow: keep the generated name so the player can always play.
-        });
-    }
+    // Account and portal sign-in are intentionally not part of this edition.
+    // The local edition uses only the saved name or generated guest name.
+
   }
 
   disconnectedCallback() {
@@ -779,7 +722,6 @@ export class UsernameInput extends LitElement {
       ? this.storedNameIsGenerated()
       : resolved.source === "generated";
     this.validateAndStore();
-    if (storedUsername) this.startClanCheck();
   }
 
   // Whether the name already in localStorage is one we generated.
@@ -798,31 +740,15 @@ export class UsernameInput extends LitElement {
 
   render() {
     return html`
-      <!-- The name field takes whatever the tag picker and trailing button
-           leave, so the row always fills the strip. -->
-      <div class="flex items-center w-full h-full gap-1.5 sm:gap-2">
-        ${this.renderClanControl()} ${this.renderNameControl()}
+      <div class="flex items-center w-full h-full">
+        ${this.renderNameInput()}
       </div>
-      <!-- One positioned slot, stacked. An error and the reservation reminder
-           are not alternatives: the error is transient and self-inflicted
-           (mid-edit on a free-form name), while the reminder is a 30-day
-           countdown the player cannot recover once it lapses. Hiding the
-           second behind the first put the time-critical one last. -->
-      ${this.validationError || this.clanTagOwnershipError || this.claimGrace
+      ${this.validationError
         ? html`<div
-            class="absolute top-full left-0 z-50 w-full mt-1 flex flex-col gap-1"
+            id="username-validation-error"
+            class="mt-2 w-full px-3 py-2 text-sm font-medium border border-red-500/50 rounded-lg bg-red-900/90 text-red-200"
           >
-            ${this.validationError
-              ? html`<div
-                  id="username-validation-error"
-                  class="w-full px-3 py-2 text-sm font-medium border border-red-500/50 rounded-lg bg-red-900/90 text-red-200 backdrop-blur-md shadow-lg"
-                >
-                  ${this.validationError}
-                </div>`
-              : this.clanTagOwnershipError
-                ? this.renderClanTagOwnershipError()
-                : null}
-            ${this.renderClaimGrace()}
+            ${this.validationError}
           </div>`
         : null}
     `;
