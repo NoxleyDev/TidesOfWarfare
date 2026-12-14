@@ -1796,16 +1796,13 @@ class Client {
     // local game (offline on Steam it waits out the 5s ticket timeout):
     // read the cached JWT and refresh in the background instead.
     const isSingleplayer = lobby.source === "singleplayer";
-    if (isSingleplayer) {
-      void userAuth();
-    }
-    const auth = await userAuth(!isSingleplayer);
+    const auth = isSingleplayer ? false : await userAuth();
     const playerRole = auth !== false ? (auth.claims.role ?? null) : null;
     // Ensure the one-shot Steam name-seed has settled before reading
     // getUsername(), mirroring how getClanCheck() runs in parallel with the
     // handshake. whenSeeded() always resolves (falling back to the generated
     // anon name on failure/timeout), so this can only delay, never block.
-    await this.usernameInput?.whenSeeded();
+    if (!isSingleplayer) await this.usernameInput?.whenSeeded();
     // One resolution for the whole join: the name and the verified badge have
     // to describe the same decision, so they are read together rather than
     // asked for separately.
@@ -1827,13 +1824,17 @@ class Client {
     }
     const newLobbyHandle = joinLobby(this.eventBus, {
       gameID: lobby.gameID,
-      cosmetics: await getPlayerCosmeticsRefs({
-        verified: resolvedName.verified,
-      }),
-      turnstileToken: await this.getTurnstileToken(lobby),
+      cosmetics: isSingleplayer
+        ? {}
+        : await getPlayerCosmeticsRefs({ verified: resolvedName.verified }),
+      turnstileToken: isSingleplayer
+        ? undefined
+        : await this.getTurnstileToken(lobby),
       playerName: resolvedName.name,
       playerClanTag: this.usernameInput?.getClanTag() ?? null,
-      clanTagCheck: this.usernameInput?.getClanCheck(),
+      clanTagCheck: isSingleplayer
+        ? undefined
+        : this.usernameInput?.getClanCheck(),
       playerRole,
       gameStartInfo:
         lobby.gameStartInfo ??
@@ -1906,15 +1907,16 @@ class Client {
     this.lobbyHandle.join.then(() => {
       this.loadedJoinModal()?.closeWithoutLeaving();
       this.gameModeSelector.stop();
-      incrementGamesPlayed();
+      if (!isSingleplayer) {
+        incrementGamesPlayed();
+        if (window.PageOS?.session?.newPageView) {
+          window.PageOS.session.newPageView();
+        }
+        gamePortal.gameplayStart();
+      }
 
       hideMenuChrome();
-
-      if (window.PageOS?.session?.newPageView) {
-        window.PageOS.session.newPageView();
-      }
       gamePortal.loadingStop();
-      gamePortal.gameplayStart();
       setInGameSignal(true);
 
       const lobbyIdHidden = !this.userSettings.lobbyIdVisibility();
