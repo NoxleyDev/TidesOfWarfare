@@ -7,27 +7,17 @@ export function initLayout() {
     const sidebar = document.getElementById("sidebar-menu");
     const backdrop = document.getElementById("mobile-menu-backdrop");
 
-    // Force sidebar visibility style to ensure it's not hidden by other CSS
-    if (sidebar && Platform.isMobileWidth) {
-      sidebar.style.display = "flex";
-    }
+    // The single-player edition intentionally has no hamburger/sidebar.
+    // Keep this initializer safe so the legacy navigation can be restored later.
+    if (!hb || !sidebar || !backdrop) return;
 
-    if (!hb) {
-      console.error("Hamburger button not found");
-      return;
+    // Force sidebar visibility style to ensure it's not hidden by other CSS
+    if (Platform.isMobileWidth) {
+      sidebar.style.display = "flex";
     }
 
     // Disable fallback inline handler now that JS is loaded
     hb.onclick = null;
-
-    if (!sidebar) {
-      console.error("Sidebar menu not found");
-      return;
-    }
-    if (!backdrop) {
-      console.error("Mobile menu backdrop not found");
-      return;
-    }
 
     const setMenuState = (open: boolean) => {
       sidebar.classList.toggle("open", open);
