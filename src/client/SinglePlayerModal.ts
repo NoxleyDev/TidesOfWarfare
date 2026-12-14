@@ -9,7 +9,7 @@ import {
 import { TeamCountConfig } from "@openfront/engine-api/Schemas";
 import { DoomsdayClockSpeed } from "@openfront/engine-lib/game/DoomsdayClock";
 import { generateID } from "@openfront/shared/SharedUtil";
-import { PlayerCosmetics } from "@openfront/shared/WireSchemas";
+import type { PlayerCosmetics } from "@openfront/shared/WireSchemas";
 import { html, TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { translateText } from "../client/Utils";
@@ -336,7 +336,7 @@ export class SinglePlayerModal extends BaseModal {
     // If the retired attempt still owned the starting overlay it never
     // dispatched join-lobby, so nothing downstream will hide it: without
     // this, dismissing the modal mid-preparation leaves a full-screen
-    // overlay blocking the menu until the preparation deadline settles.
+    // overlay blocking the menu until local setup finishes.
     if (this.overlayAttempt !== 0) {
       this.overlayAttempt = 0;
       const startingModal = document.querySelector("game-starting-modal");
@@ -654,9 +654,9 @@ export class SinglePlayerModal extends BaseModal {
   }
 
   /** Resolve local player details without account or cosmetic APIs. */
-  private async resolveNameAndCosmetics(
+  private getLocalPlayerDetails(
     usernameInput: UsernameInput | null,
-  ): Promise<{ resolvedName: ResolvedPlayerName; cosmetics: PlayerCosmetics }> {
+  ): { resolvedName: ResolvedPlayerName; cosmetics: PlayerCosmetics } {
     return {
       resolvedName: usernameInput?.resolvedName() ?? fallbackPlayerName(),
       cosmetics: {},
@@ -716,7 +716,7 @@ export class SinglePlayerModal extends BaseModal {
       // attributable to the busy button above, and bounded so none of them
       // can outlive it.
       const { resolvedName, cosmetics } =
-        await this.resolveNameAndCosmetics(usernameInput);
+        this.getLocalPlayerDetails(usernameInput);
 
       // Retired while this was resolving — the modal was closed, and possibly
       // reopened and started again. The live attempt owns the start; this one
