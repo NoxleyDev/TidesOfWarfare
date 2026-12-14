@@ -4,13 +4,13 @@ import {
   GameMapType,
   GameMode,
   GameType,
-  maps,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
 import { TeamCountConfig } from "@openfront/engine-api/Schemas";
 import { DoomsdayClockSpeed } from "@openfront/engine-lib/game/DoomsdayClock";
 import { assetUrl } from "@openfront/shared/AssetUrls";
 import { generateID } from "@openfront/shared/SharedUtil";
+import { PlayerCosmetics } from "@openfront/shared/WireSchemas";
 import { html, TemplateResult } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { translateText } from "../client/Utils";
@@ -40,20 +40,6 @@ import {
 
 import { terrainMapFileLoader } from "./TerrainMapFileLoader";
 
-/**
- * Ceiling on how long a Start Game click will wait for the player's name and
- * cosmetics before starting on defaults.
- *
- * A backstop for a wait that never settles, but not only that: the bounds
- * beneath it chain rather than sit in parallel — getPlayerCosmetics reaches
- * getUserMe, which awaits userAuth's 10s-bounded /auth/refresh before issuing
- * its own 10s-bounded /users/@me — so a genuinely slow leg can exceed this and
- * be pre-empted. That is accepted: the cost is one single-player game on
- * default cosmetics, against a Start button that would otherwise sit at
- * "Starting…" for however long the chain takes. prewarmCosmetics() spends
- * that time while the player is still choosing, which is what keeps the case
- * rare rather than routine.
- */
 const DEFAULT_OPTIONS = {
   selectedMap: GameMapType.World,
   selectedDifficulty: Difficulty.Easy,
@@ -81,48 +67,6 @@ const DEFAULT_OPTIONS = {
   overtime: false,
   overtimeStartMinutes: undefined as number | undefined,
 } as const;
-
-// A map earns achievements only if it has nations to conquer — the same rule
-// MapDisplay uses to decide whether to draw medals. Maps without nations (e.g.
-// Baikal Nuke Wars) must be excluded from the medal totals. The complete set is
-// cached for the page session and concurrent callers share the in-flight
-// promise so we never fetch the manifests twice. A load that hits any fetch
-// error resolves to null (not a partial set) and clears the shared promise, so
-// a transient failure retries on the next call rather than locking in an
-// undercount for the whole session.
-let eligibleMapsCache: Set<GameMapType> | null = null;
-let eligibleMapsPromise: Promise<Set<GameMapType> | null> | null = null;
-
-async function loadAchievementEligibleMaps(): Promise<Set<GameMapType> | null> {
-  if (eligibleMapsCache) return eligibleMapsCache;
-  eligibleMapsPromise ??= (async () => {
-    const eligible = new Set<GameMapType>();
-    let hadFailure = false;
-    await Promise.all(
-      maps.map(async (m) => {
-        try {
-          const manifest = await terrainMapFileLoader
-            .getMapData(m.type)
-            .manifest();
-          if (manifest.nations.length > 0) {
-            eligible.add(m.type);
-          }
-        } catch {
-          // A missing manifest would undercount the total; remember the failure
-          // so we don't cache this incomplete set below.
-          hadFailure = true;
-        }
-      }),
-    );
-    if (hadFailure) {
-      eligibleMapsPromise = null; // allow a later call to retry
-      return null;
-    }
-    eligibleMapsCache = eligible;
-    return eligible;
-  })();
-  return eligibleMapsPromise;
-}
 
 @customElement("single-player-modal")
 export class SinglePlayerModal extends BaseModal {
@@ -739,7 +683,7 @@ export class SinglePlayerModal extends BaseModal {
   /** Resolve local player details without account or cosmetic APIs. */
   private async resolveNameAndCosmetics(
     usernameInput: UsernameInput | null,
-  ): Promise<{ resolvedName: ResolvedPlayerName; cosmetics: Record<string, never> }> {
+  ): Promise<{ resolvedName: ResolvedPlayerName; cosmetics: PlayerCosmetics }> {
     return {
       resolvedName: usernameInput?.resolvedName() ?? fallbackPlayerName(),
       cosmetics: {},
@@ -771,9 +715,7 @@ export class SinglePlayerModal extends BaseModal {
       finalMaxTimerValue = Math.max(1, Math.min(120, this.maxTimerValue));
     }
 
-    // Everything past this point awaits something, some of it network-bound.
-    // Hold the button in its busy state until join-lobby is away so the wait
-    // reads as loading rather than as a dead click.
+    // Keep the button busy while local setup completes and join-lobby is dispatched.
     this.starting = true;
     const attempt = ++this.startAttempt;
     // The full-screen starting overlay, up from the click rather than at
@@ -815,11 +757,7 @@ export class SinglePlayerModal extends BaseModal {
       //      reopened modal can put a second request in flight beside it.
       //   2. the join-lobby dispatch — and everything downstream of it,
       //      including Main's gameplayStart() and incrementGamesPlayed().
-      // resolveNameAndCosmetics() above is deliberately NOT gated: its only
-      // writes are validating stored cosmetic selections against the catalog
-      // and profile, which happens on any cosmetics resolution (menu
-      // background, store, inventory) rather than as a consequence of this
-      // start.
+      // This only reads the local player name; cosmetics stay at their default.
       if (attempt !== this.startAttempt) return;
 
       // The ad is long enough that the modal can be closed while it runs.
@@ -916,7 +854,7 @@ export class SinglePlayerModal extends BaseModal {
       // An attempt that still owns the overlay dispatched nothing, so no
       // downstream hide point will ever fire for it. onClose normally
       // releases it the moment the modal is dismissed; this catches exits
-      // without a close, like resolveNameAndCosmetics() throwing.
+      // without a close, like local setup throwing.
       if (this.overlayAttempt === attempt) {
         this.overlayAttempt = 0;
         overlay?.hide();
