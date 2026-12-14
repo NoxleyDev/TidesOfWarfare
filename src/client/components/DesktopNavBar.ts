@@ -1,3 +1,4 @@
+import { assetUrl } from "@openfront/shared/AssetUrls";
 import { LitElement, html } from "lit";
 import { customElement } from "lit/decorators.js";
 
@@ -15,12 +16,14 @@ export class DesktopNavBar extends LitElement {
   render() {
     return html`
       <header
-        class="hidden lg:flex w-full items-center justify-center bg-zinc-900/90 backdrop-blur-md py-5 shrink-0 z-50 relative"
+        class="hidden lg:flex w-full items-center justify-center bg-zinc-900/90 backdrop-blur-md py-3 shrink-0 z-50 relative"
       >
         <div class="flex flex-col items-center gap-1">
-          <h1 class="text-2xl font-black uppercase tracking-[0.22em] text-white">
-            Tides of Warfare
-          </h1>
+          <img
+            src=${assetUrl("images/TidesOfWarfareLogo.png")}
+            alt="Tides of Warfare"
+            class="h-16 w-auto max-w-[min(90vw,34rem)] object-contain"
+          />
           <div
             id="game-version"
             class="l-header__highlightText text-center"
