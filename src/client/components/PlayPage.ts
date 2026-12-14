@@ -14,9 +14,9 @@ export class PlayPage extends LitElement {
         id="page-play"
         class="flex flex-col gap-6 w-full px-0 lg:px-4 min-h-0"
       >
-        <!-- Mobile title; desktop uses the fixed header above the page. -->
+        <!-- Mobile logo; desktop uses the fixed header above the page. -->
         <header
-          class="sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-md border-b border-white/10 pt-[env(safe-area-inset-top)]"
+          class="lg:hidden sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-md border-b border-white/10 pt-[env(safe-area-inset-top)]"
         >
           <div class="min-h-14 flex items-center justify-center px-4 py-3">
             <img
