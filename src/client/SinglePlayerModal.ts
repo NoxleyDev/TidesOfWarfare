@@ -8,7 +8,6 @@ import {
 } from "@openfront/engine-api/game/GameTypes";
 import { TeamCountConfig } from "@openfront/engine-api/Schemas";
 import { DoomsdayClockSpeed } from "@openfront/engine-lib/game/DoomsdayClock";
-import { assetUrl } from "@openfront/shared/AssetUrls";
 import { generateID } from "@openfront/shared/SharedUtil";
 import { PlayerCosmetics } from "@openfront/shared/WireSchemas";
 import { html, TemplateResult } from "lit";
@@ -324,32 +323,6 @@ export class SinglePlayerModal extends BaseModal {
         </div>
       </div>
     `;
-  }
-
-  // Check if any options other than map and difficulty have been changed from defaults
-  private hasOptionsChanged(): boolean {
-    return (
-      this.nations !== this.defaultNationCount ||
-      this.bots !== DEFAULT_OPTIONS.bots ||
-      this.infiniteGold !== DEFAULT_OPTIONS.infiniteGold ||
-      this.infiniteTroops !== DEFAULT_OPTIONS.infiniteTroops ||
-      this.compactMap !== DEFAULT_OPTIONS.compactMap ||
-      this.maxTimer !== DEFAULT_OPTIONS.maxTimer ||
-      this.instantBuild !== DEFAULT_OPTIONS.instantBuild ||
-      this.randomSpawn !== DEFAULT_OPTIONS.randomSpawn ||
-      this.gameMode !== DEFAULT_OPTIONS.gameMode ||
-      this.goldMultiplier !== DEFAULT_OPTIONS.goldMultiplier ||
-      this.startingGold !== DEFAULT_OPTIONS.startingGold ||
-      this.customAlliances !== DEFAULT_OPTIONS.customAlliances ||
-      this.customAllianceMinutes !== DEFAULT_OPTIONS.customAllianceMinutes ||
-      this.waterNukes !== DEFAULT_OPTIONS.waterNukes ||
-      this.doomsdayClock !== DEFAULT_OPTIONS.doomsdayClock ||
-      // Pace only matters when the mode is on (startGame drops it when off).
-      (this.doomsdayClock &&
-        this.doomsdayClockSpeed !== DEFAULT_OPTIONS.doomsdayClockSpeed) ||
-      this.overtime !== DEFAULT_OPTIONS.overtime ||
-      this.disabledUnits.length > 0
-    );
   }
 
   protected onClose(): void {
