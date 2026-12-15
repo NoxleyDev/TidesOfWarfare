@@ -20,7 +20,7 @@ export class PlayPage extends LitElement {
         >
           <div class="flex w-full items-center justify-center px-4 py-3 sm:py-4">
             <img
-              src=${assetUrl("images/TidesOfWarfareLogo.png")}
+              src=${assetUrl("images/TidesOfWarfareLogo.webp")}
               alt="Tides of Warfare"
               width="2172"
               height="725"

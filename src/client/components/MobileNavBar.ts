@@ -18,7 +18,7 @@ export class MobileNavBar extends LitElement {
         class="flex w-full flex-col items-center justify-center px-4 pt-4 pb-5"
       >
         <img
-          src=${assetUrl("images/TidesOfWarfareLogo.png")}
+          src=${assetUrl("images/TidesOfWarfareLogo.webp")}
           alt="Tides of Warfare"
           width="2172"
           height="725"

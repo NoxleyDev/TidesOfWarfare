@@ -20,7 +20,7 @@ export class DesktopNavBar extends LitElement {
       >
         <div class="flex w-full flex-col items-center gap-1 px-4">
           <img
-            src=${assetUrl("images/TidesOfWarfareLogo.png")}
+            src=${assetUrl("images/TidesOfWarfareLogo.webp")}
             alt="Tides of Warfare"
             width="2172"
             height="725"
