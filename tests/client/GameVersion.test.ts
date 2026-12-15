@@ -12,7 +12,7 @@ const SHA = "bf739f86c4e1d2a3b5c6d7e8f90123456789abcd";
 
 // The rule this exists for: only a TAGGED deploy overwrites version.txt, so on
 // every nightly, staging deploy and Steam depot build the version label read
-// "vx.xx.xx" -- naming no build at all, and it is the one string a player is
+// "DEV" -- naming no build at all, and it is the one string a player is
 // asked to quote in a bug report. See OPE-358.
 describe("composeGameVersion", () => {
   it("shows the version when the build was tagged", () => {
@@ -54,7 +54,7 @@ describe("composeGameVersion", () => {
 
   // Unreachable in a live client, but the label must never come back blank.
   it("falls back to the file when there is no commit at all", () => {
-    expect(composeGameVersion("x.xx.xx", "")).toBe("vx.xx.xx");
+    expect(composeGameVersion("x.xx.xx", "")).toBe("DEV");
   });
 });
 
@@ -109,8 +109,8 @@ describe("taggedGameVersion", () => {
   // The original untagged rendering, kept deliberately. The footer is the half
   // that names the commit instead -- see composeGameVersion above, which turns
   // this same input into "bf739f8".
-  it("renders the placeholder as-is on an untagged build", () => {
-    expect(taggedGameVersion("x.xx.xx")).toBe("vx.xx.xx");
+  it("shows DEV instead of the untagged version placeholder", () => {
+    expect(taggedGameVersion("x.xx.xx")).toBe("DEV");
     expect(composeGameVersion("x.xx.xx", SHA)).not.toBe(
       taggedGameVersion("x.xx.xx"),
     );
@@ -155,9 +155,7 @@ describe("renderNavVersion", () => {
       "#game-version, .game-version-display",
     )) {
       expect(el.textContent).toBe(taggedGameVersion(version));
-      // Always a version, whatever version.txt holds when this runs: the
-      // commit form has no leading v and this one always does.
-      expect(el.textContent).toMatch(/^v/);
+      expect(el.textContent).toBe("DEV");
     }
   });
 

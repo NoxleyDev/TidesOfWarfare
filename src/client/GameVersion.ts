@@ -42,10 +42,9 @@ export function composeGameVersion(
   // the "desktop" placeholder an Electron shell predating OPE-358 injects.
   // Both say strictly more than the version placeholder does.
   if (commit !== "") return commit;
-  // Unreachable in a live client -- ClientEnv.get() throws long before this
-  // if BOOTSTRAP_CONFIG is absent -- but the label must never come back
-  // blank, so fall back to whatever the file held.
-  return withV;
+  // Untagged development builds use a clear label instead of exposing the
+  // placeholder from resources/version.txt as "vx.xx.xx".
+  return "DEV";
 }
 
 /**
@@ -71,6 +70,7 @@ export function currentGameVersion(): string {
  */
 export function taggedGameVersion(rawVersion: string): string {
   const trimmed = rawVersion.trim();
+  if (!VERSION_RE.test(trimmed)) return "DEV";
   return trimmed.startsWith("v") ? trimmed : `v${trimmed}`;
 }
 

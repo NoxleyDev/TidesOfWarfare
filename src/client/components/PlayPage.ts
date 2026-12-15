@@ -14,15 +14,17 @@ export class PlayPage extends LitElement {
         id="page-play"
         class="flex flex-col gap-6 w-full px-0 lg:px-4 min-h-0"
       >
-        <!-- Mobile logo; desktop uses the fixed header above the page. -->
+        <!-- Mobile brand header. Keep the full 3:1 logo inside its own space. -->
         <header
-          class="lg:hidden sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-md border-b border-white/10 pt-[env(safe-area-inset-top)]"
+          class="lg:hidden flex w-full shrink-0 items-center justify-center bg-surface/95 backdrop-blur-md border-b border-white/10 pt-[env(safe-area-inset-top)]"
         >
-          <div class="min-h-14 flex items-center justify-center px-4 py-3">
+          <div class="flex w-full items-center justify-center px-4 py-3 sm:py-4">
             <img
               src=${assetUrl("images/TidesOfWarfareLogo.png")}
               alt="Tides of Warfare"
-              class="h-auto w-full max-w-[28rem] object-contain"
+              width="2172"
+              height="725"
+              class="block h-auto w-full max-w-[min(88vw,36rem)] max-h-32 object-contain object-center"
             />
           </div>
         </header>

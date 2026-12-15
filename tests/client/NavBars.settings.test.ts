@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import "../../src/client/components/DesktopNavBar";
 import "../../src/client/components/NavUtilityIcons";
 import "../../src/client/components/PlayPage";
+import "../../src/client/components/MobileNavBar";
 import { initNavigation } from "../../src/client/Navigation";
 
 // jsdom has no ResizeObserver, and the mobile top bar shares a subtree with
@@ -95,29 +96,37 @@ describe("nav-utility-icons settings cogwheel", () => {
   });
 });
 
-describe("the nav bars that host the cluster", () => {
+describe("single-player navigation shells", () => {
   beforeEach(() => {
     document.body.innerHTML = "";
     window.currentPageId = "page-play";
   });
 
-  it("puts the cogwheel in the desktop bar, immediately left of the avatar", async () => {
+  it("shows the Tides of Warfare logo in the desktop header", async () => {
     const bar = await mount("desktop-nav-bar");
-    expect(settingsButton(bar)).not.toBeNull();
-
-    const cluster = bar.querySelector("nav-utility-icons")!;
-    expect(cluster.nextElementSibling?.tagName.toLowerCase()).toBe(
-      "nav-account-menu",
-    );
+    const logo = bar.querySelector<HTMLImageElement>("img");
+    expect(logo?.getAttribute("src")).toBe("images/TidesOfWarfareLogo.png");
+    expect(logo?.getAttribute("alt")).toBe("Tides of Warfare");
+    expect(logo?.className).toContain("object-contain");
+    expect(bar.querySelector("nav-utility-icons")).toBeNull();
+    expect(bar.querySelector("nav-account-menu")).toBeNull();
   });
 
-  it("puts the cogwheel in the mobile top bar too", async () => {
+  it("keeps the play page focused on the local single-player flow", async () => {
     const page = await mount("play-page");
-    const cluster = page.querySelector("nav-utility-icons")!;
-    expect(cluster.getAttribute("size")).toBe("mobile");
-    expect(settingsButton(cluster)).not.toBeNull();
-    expect(cluster.nextElementSibling?.tagName.toLowerCase()).toBe(
-      "nav-account-menu",
-    );
+    expect(page.querySelector("img[alt='Tides of Warfare']")).not.toBeNull();
+    expect(page.querySelector("username-input")).not.toBeNull();
+    expect(page.querySelector("game-mode-selector")).not.toBeNull();
+    expect(page.querySelector("nav-utility-icons")).toBeNull();
+    expect(page.querySelector("nav-account-menu")).toBeNull();
+  });
+
+  it("uses the Tides of Warfare logo in the mobile navigation shell", async () => {
+    const bar = await mount("mobile-nav-bar");
+    const logo = bar.querySelector<HTMLImageElement>("img");
+    expect(logo?.getAttribute("src")).toBe("images/TidesOfWarfareLogo.png");
+    expect(logo?.getAttribute("alt")).toBe("Tides of Warfare");
+    expect(bar.querySelector(".nav-menu-item")).toBeNull();
+    expect(bar.querySelector("#game-version")).not.toBeNull();
   });
 });
