@@ -472,17 +472,18 @@ export const translateText = (
 
   const resolvedParams = params ?? EMPTY_TRANSLATION_PARAMS;
 
-  if (langSelector.currentLang === "debug") {
-    return formatDebugTranslation(key, resolvedParams);
-  }
-
-  const translations = langSelector.translations;
+  // Keep the normal UI readable even if a stale "debug" language
+  // preference was saved. Debug is a translation aid, not a player locale.
+  const currentLang =
+    langSelector.currentLang === "debug" ? "en" : langSelector.currentLang;
+  const translations =
+    currentLang === "en" ? undefined : langSelector.translations;
   const defaultTranslations = langSelector.defaultTranslations;
   if (!translations && !defaultTranslations) return key;
 
-  if (self.lastLang !== langSelector.currentLang) {
+  if (self.lastLang !== currentLang) {
     self.formatterCache.clear();
-    self.lastLang = langSelector.currentLang;
+    self.lastLang = currentLang;
   }
 
   let message = translations?.[key];
@@ -502,9 +503,9 @@ export const translateText = (
 
   try {
     const locale =
-      !hasPrimaryTranslation && langSelector.currentLang !== "en"
+      !hasPrimaryTranslation && currentLang !== "en"
         ? "en"
-        : langSelector.currentLang;
+        : currentLang;
     const cacheKey = `${key}:${locale}:${message}`;
     let formatter = self.formatterCache.get(cacheKey);
 
