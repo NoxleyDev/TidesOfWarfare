@@ -4,7 +4,6 @@ import { customElement, state } from "lit/decorators.js";
 import { desktopSteamLocale } from "./DesktopShell";
 import "./LanguageModal";
 import { LanguageModal } from "./LanguageModal";
-import { formatDebugTranslation } from "./Utils";
 
 import en from "../../resources/lang/en.json";
 import metadata from "../../resources/lang/metadata.json";
@@ -349,10 +348,8 @@ export class LangSelector extends LitElement {
     key: string,
     params: Record<string, string | number> = {},
   ): string {
-    if (this.currentLang === "debug") {
-      return formatDebugTranslation(key, params);
-    }
-
+    // The debug locale should never leak key names into player-facing UI.
+    // It uses the bundled English strings as a readable fallback.
     let text: string | undefined;
     if (this.translations && key in this.translations) {
       text = this.translations[key];
