@@ -411,17 +411,31 @@ export class LangSelector extends LitElement {
     return html`
       <button
         id="lang-selector"
-        title="Change Language"
+        type="button"
+        title={`Change language: ${currentLang.native}`}
+        aria-label={`Change language. Current language: ${currentLang.native}`}
+        aria-haspopup="dialog"
         @click=${this.openModal}
-        class="border-none bg-none cursor-pointer p-0 flex items-center justify-center transition-transform duration-200 hover:scale-[1.1] active:scale-[0.9] opacity-60 hover:opacity-100 w-[40px] h-[40px] lg:w-[56px] lg:h-[56px]"
+        class="flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border border-white/15 bg-zinc-900/95 px-3 py-2 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aquarius"
       >
         <img
           id="lang-flag"
-          class="object-contain pointer-events-none transition-all w-[40px] h-[40px] lg:w-[48px] lg:h-[48px]"
+          class="h-5 w-7 shrink-0 rounded-sm object-contain"
           src=${assetUrl(`flags/${currentLang.svg}.svg`)}
-          alt="flag"
+          alt=""
           draggable="false"
         />
+        <span class="max-w-[min(42vw,12rem)] truncate text-sm font-semibold">
+          ${currentLang.native}
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          class="h-4 w-4 shrink-0 text-white/60"
+        >
+          <path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 011.06 0L10 11.19l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.53a.75.75 0 010-1.06z" clip-rule="evenodd" />
+        </svg>
       </button>
     `;
   }
