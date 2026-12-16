@@ -412,8 +412,8 @@ export class LangSelector extends LitElement {
       <button
         id="lang-selector"
         type="button"
-        title={`Change language: ${currentLang.native}`}
-        aria-label={`Change language. Current language: ${currentLang.native}`}
+        title=${"Change language: " + currentLang.native}
+        aria-label=${"Change language. Current language: " + currentLang.native}
         aria-haspopup="dialog"
         @click=${this.openModal}
         class="flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border border-white/15 bg-zinc-900/95 px-3 py-2 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-zinc-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aquarius"
