@@ -1,4 +1,5 @@
 import { assetUrl } from "@openfront/shared/AssetUrls";
+import { assetUrl } from "@openfront/shared/AssetUrls";
 import { LitElement, html } from "lit";
 import { customElement } from "lit/decorators.js";
 
@@ -23,7 +24,7 @@ export class DesktopNavBar extends LitElement {
             class="flex items-center justify-center w-[min(92vw,38rem)] h-24"
           >
             <img
-              src=${assetUrl("images/TidesOfWarfareLogo.png")}
+              src=${assetUrl("images/TidesOfWarfareLogo.svg")}
               alt="Tides of Warfare"
               class="block h-auto w-auto max-w-full max-h-full object-contain object-center"
             />
