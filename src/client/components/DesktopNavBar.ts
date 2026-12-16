@@ -16,7 +16,8 @@ export class DesktopNavBar extends LitElement {
   render() {
     return html`
       <header
-        class="hidden lg:flex w-full items-center justify-center bg-zinc-900/90 backdrop-blur-md py-3 shrink-0 z-50 relative"
+        class="hidden lg:flex w-full items-center justify-center bg-center bg-cover bg-no-repeat py-3 shrink-0 z-50 relative"
+        style=${`background-image: url("${assetUrl("images/background.svg")}")`}
       >
         <div class="flex flex-col items-center justify-center gap-1">
           <div
