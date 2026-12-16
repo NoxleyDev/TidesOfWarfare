@@ -16,16 +16,18 @@ export class DesktopNavBar extends LitElement {
   render() {
     return html`
       <header
-        class="hidden lg:flex w-full shrink-0 items-center justify-center bg-zinc-900/90 backdrop-blur-md py-4 z-50 relative"
+        class="hidden lg:flex w-full items-center justify-center bg-zinc-900/90 backdrop-blur-md py-3 shrink-0 z-50 relative"
       >
-        <div class="flex w-full flex-col items-center gap-1 px-4">
-          <img
-            src=${assetUrl("images/TidesOfWarfareLogo.webp")}
-            alt="Tides of Warfare"
-            width="2172"
-            height="725"
-            class="block h-auto w-full max-w-[min(90vw,38rem)] max-h-40 object-contain object-center"
-          />
+        <div class="flex flex-col items-center justify-center gap-1">
+          <div
+            class="flex items-center justify-center w-[min(92vw,38rem)] h-24"
+          >
+            <img
+              src=${assetUrl("images/TidesOfWarfareLogo.png")}
+              alt="Tides of Warfare"
+              class="block h-auto w-auto max-w-full max-h-full object-contain object-center"
+            />
+          </div>
           <div
             id="game-version"
             class="l-header__highlightText text-center"
