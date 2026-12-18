@@ -651,12 +651,23 @@ export class GameModeSelector extends LitElement {
   render() {
     return html`
       <section class="w-full max-w-xl mx-auto px-4 pb-8">
-        <div class="mx-auto w-full max-w-md h-16">
-          ${this.renderSmallActionCard(
-            translateText("main.solo"),
-            this.openSinglePlayerModal,
-            PRIMARY_ACTION,
-          )}
+        <div class="mx-auto flex w-full max-w-md flex-col gap-3">
+          <div class="h-16">
+            ${this.renderSmallActionCard(
+              translateText("main.solo"),
+              this.openSinglePlayerModal,
+              PRIMARY_ACTION,
+            )}
+          </div>
+          ${getGamesPlayed() < TUTORIAL_CARD_MAX_GAMES
+            ? html`<div class="h-16">
+                ${this.renderSmallActionCard(
+                  translateText("main.tutorial"),
+                  this.startTutorial,
+                  TUTORIAL_ACTION,
+                )}
+              </div>`
+            : nothing}
         </div>
       </section>
     `;
