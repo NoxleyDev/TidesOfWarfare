@@ -1,163 +1,126 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="proprietary/images/OpenFrontLogoDark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="proprietary/images/OpenFrontLogo.svg">
-    <img src="proprietary/images/OpenFrontLogo.svg" alt="OpenFrontIO Logo" width="300">
-  </picture>
+  <img src="resources/images/TidesOfWarfareLogo.svg" alt="Tides of Warfare" width="420">
 </p>
 
-[OpenFront.io](https://openfront.io/) is an online real-time strategy game focused on territorial control and alliance building. Players compete to expand their territory, build structures, and form strategic alliances in various maps based on real-world geography.
+<h1 align="center">Tides of Warfare (ALPHA)</h1>
 
-This is a fork/rewrite of WarFront.io. Credit to https://github.com/WarFrontIO.
+<p align="center">
+  A single-player-focused real-time strategy game for the browser.
+</p>
 
-![CI](https://github.com/openfrontio/OpenFrontIO/actions/workflows/ci.yml/badge.svg)
-[![Crowdin](https://badges.crowdin.net/openfront-mls/localized.svg)](https://crowdin.com/project/openfront-mls)
-[![CLA assistant](https://cla-assistant.io/readme/badge/openfrontio/OpenFrontIO)](https://cla-assistant.io/openfrontio/OpenFrontIO)
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Assets: CC BY-SA 4.0](https://img.shields.io/badge/Assets-CC%20BY--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-sa/4.0/)
+> **Development and licensing status:** Tides of Warfare is a work-in-progress modified fork of OpenFrontIO. This branch is focused on single-player play. It is not yet certified as fully offline, and this repository is **not yet cleared for independent distribution** while restricted assets and third-party licensing checks remain unresolved. See [Licensing and provenance](LICENSING.md) and [Third-party notices and review status](docs/THIRD_PARTY_NOTICES.md).
 
-## License
+## About
 
-OpenFront source code is licensed under the **GNU Affero General Public License v3.0**
+Tides of Warfare is an independently maintained, single-player-focused modification of [OpenFrontIO](https://github.com/openfrontio/OpenFrontIO), which in turn records its origins in [WarFront.io](https://github.com/WarFrontIO).
 
-Current copyright notices appear in:
+The current branch is intended to keep the single-player experience and its tutorial available while temporarily hiding multiplayer-facing features. The game uses the inherited simulation engine and bot behaviour; this does not mean that every legacy multiplayer module or external service has been removed.
 
-- Footer: "© OpenFront and Contributors"
-- Loading screen: "© OpenFront and Contributors"
+**This project is not an official OpenFront release and is not affiliated with or endorsed by OpenFront Inc., OpenFront.io, or the WarFront.io team.** The name and branding of this project are Tides of Warfare.
 
-Modified versions must preserve these notices in reasonably visible locations.
+## Current development status
 
-See the [LICENSE](LICENSE) for complete requirements.
+- Single-player mode and tutorial are the focus of this branch.
+- The existing simulation engine, maps, and bot logic are retained from the upstream project.
+- Multiplayer-facing menus are being kept out of the current single-player interface; legacy multiplayer code may still exist in the repository.
+- Full offline operation has not been certified. The development command still starts the project's local development server, and runtime requests, map delivery, or other external integrations must be checked separately before claiming that no network service is used.
 
-For asset licensing, see [LICENSE-ASSETS](LICENSE-ASSETS).  
-For license history, see [LICENSING.md](LICENSING.md).
+Please report reproducible bugs with the branch name and commit hash.
 
-## 🌟 Features
+## Upstream attribution and required notices
 
-- **Real-time Strategy Gameplay**: Expand your territory and engage in strategic battles
-- **Alliance System**: Form alliances with other players for mutual defense
-- **Multiple Maps**: Play across various geographical regions including Europe, Asia, Africa, and more
-- **Resource Management**: Balance your expansion with defensive capabilities
-- **Cross-platform**: Play in any modern web browser
+This project is based on OpenFrontIO and retains code and assets from that project and its contributors. The root [LICENSE](LICENSE) includes additional terms under AGPL-3.0 Section 7. Those terms require modified versions to preserve the notice **“© OpenFront and Contributors”** in reasonably visible locations and prohibit misrepresenting the project's origin or relationship with OpenFront.
 
-## 📋 Prerequisites
+The copyright notice must also be preserved in the running game's interface in a reasonably visible location, as required by the root license. A statement in this README is not a substitute for an in-game notice.
 
-- [Node.js](https://nodejs.org/) v24.15.0 or newer in the Node 24 release line
-- [npm](https://www.npmjs.com/) v12.1.0 or newer in the npm 12 release line
-- A modern web browser (Chrome, Firefox, Edge, etc.)
+## Licensing
 
-Node.js may bundle an older npm version. Upgrade it before installing project dependencies:
+The repository contains more than one licensing regime. Do not assume that one license applies to every file:
+
+- **Code:** the root [LICENSE](LICENSE) contains GNU AGPL version 3 and additional terms. Read the complete file, including the additional terms after the standard AGPL text.
+- **Open assets:** [LICENSE-ASSETS](LICENSE-ASSETS) and [resources/LICENSE](resources/LICENSE) declare CC BY-SA 4.0 for the `/resources` directory. [map-generator/assets/LICENSE](map-generator/assets/LICENSE) separately declares CC BY-SA 4.0 for that directory.
+- **Restricted assets:** `/proprietary` has its own [LICENSE](proprietary/LICENSE), marked All Rights Reserved. That license does not grant a general right to use those assets in an independently branded Tides of Warfare distribution.
+- **Third-party material:** maps, datasets, flags, icons, fonts, sounds, and other third-party material may carry their own terms. See [CREDITS.md](CREDITS.md) and [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md). A directory-level license statement does not override rights that a third-party creator has not granted.
+
+The Tides of Warfare logo currently lives in `/resources/images`, a directory that the repository's asset-license files declare to be CC BY-SA 4.0. Confirm that the logo's creator has authorized that licensing before distribution. If the logo is intended to have different terms, its location and an explicit, valid license exception must be resolved before release.
+
+See [LICENSING.md](LICENSING.md) for the licensing history recorded by the upstream project, the scope of each license, and the remaining review items.
+
+### Distribution blocker
+
+The current repository tree still contains the `/proprietary` directory. Its [license](proprietary/LICENSE) restricts use to the complete OpenFront software package and prohibits use in another project. Do not include those files in a Tides of Warfare release unless the relevant rights holders give written permission. They should be removed from the Tides distribution or replaced with assets for which distribution rights are documented.
+
+The third-party map, icon, flag, and software-dependency reviews are also not complete. This README is a disclosure of the current state, not a legal clearance certificate.
+
+## Requirements
+
+- [Node.js](https://nodejs.org/) v24.15.0 or newer in the Node 24 release line.
+- [npm](https://www.npmjs.com/) v12.1.0 or newer in the npm 12 release line.
+- A modern web browser.
+
+Node.js may bundle an older npm version. The project requires npm 12.1.0 or newer in the npm 12 release line.
+
+## Run locally
+
+Clone the single-player branch:
 
 ```bash
-npm install --global --ignore-scripts npm@12.1.0
+git clone --branch singleplayer-local-mode --single-branch https://github.com/NoxleyDev/TidesOfWarfare.git
+cd TidesOfWarfare
 ```
 
-## 🚀 Installation
+Install the locked dependencies:
 
-1. **Clone the repository**
+```bash
+npm run inst
+```
 
-   ```bash
-   git clone https://github.com/openfrontio/OpenFrontIO.git
-   cd OpenFrontIO
-   ```
+On Windows PowerShell, use the Windows command shim if PowerShell blocks the npm script:
 
-2. **Install dependencies**
+```powershell
+npm.cmd run inst
+```
 
-   ```bash
-   npm run inst
-   ```
-
-   Do NOT use `npm install` nor `npm i` for project dependencies. Use `npm run inst`; it runs the safer `npm ci --ignore-scripts` to install exactly the versions in `package-lock.json` without running lifecycle scripts.
-
-   The repository also rejects dependency releases less than seven days old and dependencies sourced from Git, remote URLs, local tarballs, or directories. Wait until a new release passes the seven-day window before updating it; security exceptions require explicit maintainer review.
-
-## 🎮 Running the Game
-
-### Development Mode
-
-Run both the client and server in development mode with live reloading:
+Start the development environment:
 
 ```bash
 npm run dev
 ```
 
-This will:
+On Windows PowerShell:
 
-- Start the webpack dev server for the client
-- Launch the game server with development settings
-- Open the game in your default browser (to disable this behavior, set `SKIP_BROWSER_OPEN=true` in your environment)
+```powershell
+npm.cmd run dev
+```
 
-### Client Only
+The `dev` script starts the Vite client and the local Node.js development server, as defined in `package.json`. This is the development environment; it is not a statement that a public multiplayer server is required for the single-player simulation, nor does it prove that all runtime network requests have been eliminated.
 
-To run just the client with hot reloading:
+To run only the Vite client:
 
 ```bash
 npm run start:client
 ```
 
-### Server Only
+Some application flows may still expect local development endpoints or external resources. Full offline operation must be verified separately.
 
-To run just the server with development settings:
+## Development checks
 
-```bash
-npm run start:server-dev
-```
+- Type-check and build the development bundle: `npm run build-dev`
+- Run tests: `npm test`
+- Lint: `npm run lint`
+- Check formatting: `npm run format:check`
 
-### Connecting to staging or production backends
+## Project documentation
 
-Sometimes it's useful to connect to production servers when replaying a game, testing user profiles, purchases, or login flow.
+- [Licensing and provenance](LICENSING.md)
+- [Credits and source acknowledgements](CREDITS.md)
+- [Third-party notices and review status](docs/THIRD_PARTY_NOTICES.md)
+- [Contributing guide](CONTRIBUTING.md)
 
-> To replay a production game, make sure you're on the same commit that the game you want to replay was executed on, you can find the `gitCommit` value via `https://api.openfront.io/game/[gameId]`.
-> Unfinished games cannot be replayed on localhost.
+## Corresponding source
 
-To connect to staging api servers:
+The source for this branch is publicly available at:
 
-```bash
-npm run dev:staging
-```
+https://github.com/NoxleyDev/TidesOfWarfare/tree/singleplayer-local-mode
 
-To connect to production api servers:
-
-```bash
-npm run dev:prod
-```
-
-## 🛠️ Development Tools
-
-- **Format code**:
-
-  ```bash
-  npm run format
-  ```
-
-- **Lint code with Oxlint and ESLint**:
-
-  ```bash
-  npm run lint
-  ```
-
-- **Lint and fix code with Oxlint and ESLint**:
-
-  ```bash
-  npm run lint:fix
-  ```
-
-- **Testing**
-  ```bash
-  npm test
-  ```
-
-## 🏗️ Project Structure
-
-- `/src/client` - Frontend game client
-- `/src/server` - Backend game server
-- `/packages/engine` - Deterministic game simulation (`@openfront/engine`)
-- `/packages/engine-api` - The engine's contract: types, schemas, game updates and the worker protocol (`@openfront/engine-api`)
-- `/packages/engine-lib` - Engine code also used outside the engine: map grid, rules, helpers (`@openfront/engine-lib`)
-- `/packages/shared` - Code shared by client and server: wire schemas, env, asset URLs (`@openfront/shared`)
-- `/packages/zbin` - Compact binary wire format for zod schemas (self-contained, zod-only)
-- `/resources` - Static assets (images, maps, etc.)
-
-## 🤝 Contributing
-
-Contributions and translations are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, the approved-issue process, project governance, and translation info.
+For every distributed build or network-hosted version, identify the exact source revision corresponding to that build and comply with the applicable source-offer requirements in the root [LICENSE](LICENSE), including Section 13 where it applies.
