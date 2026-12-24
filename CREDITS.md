@@ -146,3 +146,15 @@ The current branch contains 135 map `info.json` files under `map-generator/asset
 For every new or existing shipped map, record the map ID, input image/layers, source URL, creator, exact license or terms, changes made, and required attribution. The map-generator documentation explicitly directs map authors to update this file when adding a map.
 
 For the known gaps and review status, see [Third-party notices and review status](docs/THIRD_PARTY_NOTICES.md).
+
+
+## Embedded font in the Tides of Warfare logo
+
+The SVG at `resources/images/TidesOfWarfareLogo.svg` embeds the **Jersey 10 Regular** font as a data URI. The embedded font metadata identifies:
+
+- Designer: Sarah Cadigan-Fried.
+- Copyright: © 2023 The Soft Type Project Authors.
+- Font software license: [SIL Open Font License 1.1](../THIRD_PARTY_LICENSES/Jersey10-OFL.txt).
+- Upstream font project: [scfried/soft-type-jersey](https://github.com/scfried/soft-type-jersey).
+
+The font is embedded in the SVG, so it is distributed whenever that SVG is distributed. The complete OFL 1.1 text is included in this repository at `THIRD_PARTY_LICENSES/Jersey10-OFL.txt`. The font remains under OFL 1.1; this font license does not by itself determine the separate license for the logo artwork or other content in the SVG.
