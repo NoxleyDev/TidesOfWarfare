@@ -95,3 +95,14 @@ Do not assume that dependencies are covered by the game's AGPL license. Record p
 - [OpenStreetMap copyright and attribution](https://www.openstreetmap.org/copyright)
 
 This register is informational. It does not grant rights, replace source licenses, or establish that the project is ready for commercial or public distribution.
+
+
+### Embedded Jersey 10 font in the Tides of Warfare logo
+
+The file `resources/images/TidesOfWarfareLogo.svg` embeds the Jersey 10 Regular font in a `data:font/truetype;base64` URI. Its embedded metadata identifies Sarah Cadigan-Fried as designer, © 2023 The Soft Type Project Authors as copyright holder, and SIL Open Font License 1.1 as the font license.
+
+- Upstream font project: https://github.com/scfried/soft-type-jersey
+- License copy in this repository: [THIRD_PARTY_LICENSES/Jersey10-OFL.txt](../THIRD_PARTY_LICENSES/Jersey10-OFL.txt)
+- The OFL permits embedding and redistribution with software if its conditions are met. Preserve the font copyright notice and license; the font software itself remains under OFL 1.1. The OFL does not replace or decide the license for the separate logo artwork.
+
+**Status:** Font identity and the OFL notice were confirmed from the SVG's embedded font metadata and the font project's published OFL file. The creator and licensing authorization for the logo artwork as a whole remains a separate pending review.
