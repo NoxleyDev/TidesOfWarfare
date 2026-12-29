@@ -10,6 +10,7 @@ import {
 import { PlayerLike } from "@openfront/engine-api/game/ReadViews";
 import { GameConfig } from "@openfront/engine-api/Schemas";
 import { pow } from "../DetMath";
+import type { ChaosEvent } from "../game/ChaosEvents";
 import { DoomsdayClockSpeed } from "../game/DoomsdayClock";
 import { assertNever } from "../Util";
 
@@ -87,6 +88,17 @@ const OVERTIME_DEFAULTS = {
 
 export class Config {
   private unitInfoCache = new Map<UnitType, UnitInfo>();
+  private chaosSite: number | null = null;
+  setChaosSite(site: number | null): void { this.chaosSite = site; }
+  activeChaosSite(): number | null { return this.chaosSite; }
+  private chaosEvent: ChaosEvent | null = null;
+  setChaosEvent(event: ChaosEvent | null): void {
+    this.chaosEvent = event;
+  }
+  activeChaosEvent(): ChaosEvent | null {
+    return this.chaosEvent;
+  }
+
   constructor(
     protected _gameConfig: GameConfig,
     private _isReplay: boolean,
@@ -409,7 +421,12 @@ export class Config {
       }
     }
 
-    return Math.min(player.troops() + toAdd, max) - player.troops();
+    const event = this.activeChaosEvent();
+    const multiplier = event === "mobilization" ? 1.4
+      : event === "desertion" ? 0.7
+      : event === "heat_wave" ? 0.75
+      : event === "aurora" ? 1.2 : 1;
+    return Math.min(player.troops() + toAdd * multiplier, max) - player.troops();
   }
 
   nukeMagnitudes(unitType: UnitType): NukeMagnitude {
