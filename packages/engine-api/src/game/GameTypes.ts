@@ -128,6 +128,12 @@ export enum GameType {
 export const isGameType = (value: unknown): value is GameType =>
   isEnumValue(GameType, value);
 
+export enum SoloMode {
+  Classic = "classic",
+  Fast = "fast",
+  Chaos = "chaos",
+}
+
 export enum GameMode {
   FFA = "Free For All",
   Team = "Team",
