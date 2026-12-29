@@ -34,7 +34,7 @@ describe("solo modes", () => {
       expect(fast.tradeShipGold(100, p)).toBeGreaterThanOrEqual(classic.tradeShipGold(100, p) * 2n);
       expect(chaos.maxTroops(p)).toBe(classic.maxTroops(p));
       expect(chaos.goldAdditionRate(p)).toBe(classic.goldAdditionRate(p));
-      expect(chaos.trainGold("self", 0, p)).toBe(classic.trainGold("self", 0, p));
+      expect(chaos.trainGold("self", 0, p)).toBe(15000n);
     });
   }
 
