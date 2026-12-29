@@ -229,7 +229,12 @@ export class GameView implements GameLike {
     return (this.lastUpdate?.pendingTurns ?? 0) > 1;
   }
 
+  public chaosSite: number | null = null;
   public update(gu: GameUpdateViewData) {
+    const sites = gu.updates?.[GameUpdateType.ChaosSite];
+    if (sites?.length) {
+      this.chaosSite = (sites[sites.length - 1] as import("@openfront/engine-api/game/GameUpdates").ChaosSiteUpdate).tile;
+    }
     // Unit set/ownership changes below; rebuild the owner index on demand.
     this._unitsByOwnerStale = true;
 
