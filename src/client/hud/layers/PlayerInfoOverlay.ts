@@ -1,5 +1,6 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
 import {
+  Cell,
   PlayerProfile,
   PlayerType,
   Relation,
@@ -12,6 +13,7 @@ import { assetUrl } from "@openfront/shared/AssetUrls";
 import { EventBus } from "@openfront/shared/EventBus";
 import { html, LitElement, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
+import { currentChaos, renderChaosCard } from "./ChaosCard";
 import { Controller } from "../../Controller";
 import {
   ContextMenuEvent,
@@ -888,11 +890,18 @@ export class PlayerInfoOverlay extends LitElement implements Controller {
       return html``;
     }
 
+    const chaos = this.game ? currentChaos(this.game) : null;
+    const site = this.game?.chaosSite;
+    const marker = site != null && chaos ? this.transform.worldToScreenCoordinates(
+      new Cell(this.game.x(site), this.game.y(site)),
+    ) : null;
     const containerClasses = this._isInfoVisible
       ? "opacity-100 visible"
       : "opacity-0 invisible pointer-events-none";
 
     return html`
+      ${chaos?.event === "fog" ? html`<div class="fixed inset-0 pointer-events-none z-10" style="background:radial-gradient(ellipse at center, transparent 50%, rgba(35,48,60,.98) 65%)"></div>` : ""}
+      ${marker ? html`<div class="fixed pointer-events-none z-[900] text-2xl drop-shadow-lg" style=${"left:" + marker.x + "px;top:" + marker.y + "px;transform:translate(-50%,-50%)"} aria-label="Chaos event location">${chaos?.event === "lost_treasure" ? "💎" : chaos?.event === "dimensional_portal" ? "🌀" : "🌋"}</div>` : ""}
       <div
         class="fixed top-0 left-0 right-0 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[1001]"
         style="margin-top: ${this.barOffset}px;"
@@ -900,7 +909,7 @@ export class PlayerInfoOverlay extends LitElement implements Controller {
         @contextmenu=${(e: MouseEvent) => e.preventDefault()}
       >
         <div
-          class="bg-gray-800/92 backdrop-blur-sm shadow-xs min-[1200px]:rounded-lg sm:rounded-b-lg shadow-lg text-white text-lg lg:text-base w-full ${this.showShortcutButtons()
+          class="${this._isInfoVisible ? "" : "hidden"} bg-gray-800/92 backdrop-blur-sm shadow-xs min-[1200px]:rounded-lg sm:rounded-b-lg shadow-lg text-white text-lg lg:text-base w-full ${this.showShortcutButtons()
             ? "sm:w-[598px]"
             : "sm:w-[500px]"} overflow-hidden ${containerClasses}"
           @mouseenter=${this.onPanelEnter}
@@ -909,6 +918,7 @@ export class PlayerInfoOverlay extends LitElement implements Controller {
           ${this.player ? this.renderPlayerInfo(this.player) : ""}
           ${this.unit ? this.renderUnitInfo(this.unit) : ""}
         </div>
+        ${this.game ? renderChaosCard(this.game) : ""}
       </div>
     `;
   }
