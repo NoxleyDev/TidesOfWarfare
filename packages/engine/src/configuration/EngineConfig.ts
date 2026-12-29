@@ -255,7 +255,7 @@ export class EngineConfig extends Config {
     }
     const distPenalty = citiesVisited * 5_000;
     const gold = Math.max(5000, baseGold - distPenalty);
-    return toInt(gold * this.goldMultiplierFor(player));
+    return toInt(gold * this.goldMultiplierFor(player) * (this.isFastSolo() ? 2 : 1));
   }
 
   trainStationMinRange(): number {
@@ -269,7 +269,7 @@ export class EngineConfig extends Config {
     // Sigmoid: concave start, sharp S-curve middle, linear end - heavily punishes trades under range debuff.
     const debuff = this.tradeShipShortRangeDebuff();
     const baseGold = 75_000 / (1 + exp(-0.03 * (dist - debuff))) + 50 * dist;
-    return BigInt(Math.floor(baseGold * this.goldMultiplierFor(player)));
+    return BigInt(Math.floor(baseGold * this.goldMultiplierFor(player) * (this.isFastSolo() ? 2 : 1)));
   }
 
   /**
@@ -665,15 +665,19 @@ export class EngineConfig extends Config {
     return this.hasInfiniteTroopsForInfo(playerInfo) ? 1_000_000 : 25_000;
   }
 
-  goldAdditionRate(player: PlayerLike): Gold {
-    const multiplier = this.goldMultiplierFor(player);
+  goldAdditionRate(player: PlayerLike, tick: number = 0): Gold {
+    const multiplier = this.goldMultiplierFor(player) * (this.isFastSolo() ? 1.25 : 1);
     let baseRate: bigint;
     if (player.type() === PlayerType.Bot) {
       baseRate = 50n;
     } else {
       baseRate = 100n;
     }
-    return BigInt(Math.floor(Number(baseRate) * multiplier));
+    const rate = Number(baseRate) * multiplier;
+    if (this.isFastSolo()) {
+      return BigInt(Math.floor(rate * (tick + 1)) - Math.floor(rate * tick));
+    }
+    return BigInt(Math.floor(rate));
   }
 
   nukeSpeed(unitType: UnitType): number {
