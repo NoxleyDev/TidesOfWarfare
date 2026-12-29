@@ -845,6 +845,13 @@
   "game_list": {
     "stats": "Estadísticas"
   },
+  "solo_mode": {
+    "type": "Tipo",
+    "mode": "Modo",
+    "classic": "Clásico",
+    "fast": "Rápido",
+    "chaos": "Caos"
+  },
   "game_mode": {
     "ffa": "Todos contra todos",
     "hvn": "Humanos vs Naciones",
