@@ -5,6 +5,7 @@ import {
   GameMode,
   HumansVsNations,
   Quads,
+  SoloMode,
   Trios,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
@@ -202,6 +203,7 @@ export interface GameConfigSettingsData {
     selected: Difficulty;
     disabled: boolean;
   };
+  soloMode?: { selected: SoloMode };
   gameMode: {
     selected: GameMode;
   };
@@ -502,7 +504,7 @@ export class GameConfigSettings extends LitElement {
           MODE_ICON,
           "text-purple-400",
           "bg-purple-500/20",
-          "host_modal.mode",
+          settings.soloMode ? "solo_mode.type" : "host_modal.mode",
           html`
             <div class="grid grid-cols-2 gap-4">
               ${[GameMode.FFA, GameMode.Team].map((mode) => {
@@ -558,6 +560,21 @@ export class GameConfigSettings extends LitElement {
                 </div>
               </section>
             `}
+        ${settings.soloMode ? renderSection(
+          MODE_ICON,
+          "text-purple-400",
+          "bg-purple-500/20",
+          "solo_mode.mode",
+          html`<div class="grid grid-cols-3 gap-3">
+            ${[SoloMode.Classic, SoloMode.Fast, SoloMode.Chaos].map((mode) => html`
+              <button
+                class="${cardClass(settings.soloMode?.selected === mode, "py-4 text-center")}"
+                aria-pressed=${settings.soloMode?.selected === mode}
+                @click=${() => this.emit("solo-mode-selected", { mode })}
+              >${translateText("solo_mode." + mode)}</button>
+            `)}
+          </div>`,
+        ) : nothing}
         ${renderSection(
           OPTIONS_ICON,
           "text-orange-400",
