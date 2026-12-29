@@ -764,6 +764,7 @@ export class SinglePlayerModal extends BaseModal {
                 gameType: GameType.Singleplayer,
                 gameMode: this.gameMode,
                 soloMode: this.soloMode,
+                ...(this.soloMode === SoloMode.Chaos ? { chaosSeed: gameID } : {}),
                 playerTeams: this.teamCount,
                 difficulty: this.selectedDifficulty,
                 maxTimerValue: finalMaxTimerValue,
