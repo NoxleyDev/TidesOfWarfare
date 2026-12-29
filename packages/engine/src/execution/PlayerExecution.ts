@@ -126,7 +126,7 @@ export class PlayerExecution implements Execution {
 
     const troopInc = this.config.troopIncreaseRate(this.player);
     this.player.addTroops(troopInc);
-    const goldFromWorkers = this.config.goldAdditionRate(this.player);
+    const goldFromWorkers = this.config.goldAdditionRate(this.player, ticks);
     this.player.addGold(goldFromWorkers);
 
     // Record stats
