@@ -1,3 +1,4 @@
+import { chaosAt, chaosRandom, chaosReward, CHAOS_DURATION } from "@openfront/engine-lib/game/ChaosEvents";
 import { GameMap, TileRef } from "@openfront/engine-api/game/GameMap";
 import {
   Cell,
@@ -5,6 +6,8 @@ import {
   Duos,
   EmojiMessage,
   GameMode,
+  GameType,
+  SoloMode,
   GameUpdates,
   HumansVsNations,
   MessageType,
@@ -121,6 +124,7 @@ export type CellString = string;
 export class GameImpl implements Game {
   private _ticks = 0;
   private startTick: number | null = null;
+  private chaosSite: TileRef | null = null;
 
   private unInitExecs: Execution[] = [];
 
@@ -538,9 +542,61 @@ export class GameImpl implements Game {
     return this._ticks;
   }
 
+  private updateChaos(): void {
+    const config = this._config.gameConfig();
+    if (config.gameType !== GameType.Singleplayer || config.soloMode !== SoloMode.Chaos || this.startTick === null) return;
+    const seed = config.chaosSeed ?? "local";
+    const event = chaosAt(seed, this._ticks - this.startTick);
+    this._config.setChaosEvent(event?.event ?? null);
+    const previousSite = this.chaosSite;
+    if (!event) this.chaosSite = null;
+    if (event?.remaining === CHAOS_DURATION) {
+      this.chaosSite = null;
+      const players = this.players().filter(p => p.hasSpawned());
+      if (event.event === "gold_rain" || event.event === "meteor_shower" || event.event === "trade_caravan") {
+        for (const p of players) {
+          const amount = event.event === "trade_caravan" ? 750_000n :
+            chaosReward(seed, event.slot, p.id(),
+              event.event === "gold_rain" ? 250_000 : 500_000,
+              event.event === "gold_rain" ? 5_000_000 : 1_500_000);
+          p.addGold(amount);
+        }
+      }
+      if (event.event === "imperial_blessing" && players.length) {
+        const last = [...players].sort((a, b) => a.numTilesOwned() - b.numTilesOwned() || (a.id() < b.id() ? -1 : a.id() > b.id() ? 1 : 0))[0];
+        last.addGold(750_000n);
+        last.addTroops(Math.floor(this._config.maxTroops(last) * 0.1));
+      }
+      if (event.event === "lost_treasure" || event.event === "dimensional_portal" || event.event === "volcanic_activity") {
+        const size = this.width() * this.height();
+        const start = Math.floor(chaosRandom(seed, event.slot, "site") * size);
+        for (let i = 0; i < size; i++) {
+          const index = (start + i) % size;
+          const tile = this.ref(index % this.width(), Math.floor(index / this.width()));
+          if (this.isLand(tile) && !this.owner(tile).isPlayer()) {
+            this.chaosSite = tile;
+            break;
+          }
+        }
+      }
+    }
+    if (this.chaosSite !== null && (event?.event === "lost_treasure" || event?.event === "dimensional_portal")) {
+      const owner = this.owner(this.chaosSite);
+      if (owner.isPlayer()) {
+        owner.addGold(event.event === "lost_treasure" ? 2_000_000n : 1_500_000n);
+        this.chaosSite = null;
+      }
+    }
+    this._config.setChaosSite(this.chaosSite);
+    if (previousSite !== this.chaosSite || this._ticks % 10 === 0) {
+      this.addUpdate({ type: GameUpdateType.ChaosSite, tile: this.chaosSite });
+    }
+  }
+
   executeNextTick(): GameUpdates {
     this.updates = createGameUpdatesMap();
     this.tileUpdatePairs.length = 0;
+    this.updateChaos();
     this.execs.forEach((e) => {
       if (
         (!this.inSpawnPhase() || e.activeDuringSpawnPhase()) &&
@@ -1455,6 +1511,7 @@ export class GameImpl implements Game {
     return {
       ticks: this._ticks,
       startTick: this.startTick,
+      chaosSite: this.chaosSite,
       humans: this._humans.map(playerInfoData),
       nations: this._nations.map(nationData),
       players: [...this._players.values()].map((p) => w.player(p)),
@@ -1507,6 +1564,7 @@ export class GameImpl implements Game {
   restoreState(s: GameState, r: SnapshotReader): void {
     this._ticks = s.ticks;
     this.startTick = s.startTick;
+    this.chaosSite = s.chaosSite ?? null;
     this.execs = s.execs.map((i) => r.exec(i));
     this.unInitExecs = s.unInitExecs.map((i) => r.exec(i));
     this.allianceRequests = s.allianceRequests.map((i) =>
@@ -1643,6 +1701,7 @@ export const GameSnapshot = snapshotType({
   schema: z.object({
     ticks: zInt(),
     startTick: zInt().nullable(),
+    chaosSite: zInt().nullable().optional(),
     humans: z.array(PlayerInfoSchema),
     nations: z.array(NationSchema),
     players: z.array(zPlayerRef()),
