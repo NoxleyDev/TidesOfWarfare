@@ -115,6 +115,7 @@ export enum GameUpdateType {
   SpawnPhaseEnd,
   GamePaused,
   DonateEvent,
+  ChaosSite,
 }
 
 export type GameUpdate =
@@ -140,7 +141,13 @@ export type GameUpdate =
   | EmbargoUpdate
   | SpawnPhaseEndUpdate
   | GamePausedUpdate
-  | DonateEventUpdate;
+  | DonateEventUpdate
+  | ChaosSiteUpdate;
+
+export interface ChaosSiteUpdate {
+  type: GameUpdateType.ChaosSite;
+  tile: number | null;
+}
 
 export interface BonusEventUpdate {
   type: GameUpdateType.BonusEvent;
