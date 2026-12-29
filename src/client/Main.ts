@@ -1828,7 +1828,7 @@ class Client {
         ? {}
         : await getPlayerCosmeticsRefs({ verified: resolvedName.verified }),
       turnstileToken: isSingleplayer
-        ? undefined
+        ? null
         : await this.getTurnstileToken(lobby),
       playerName: resolvedName.name,
       playerClanTag: this.usernameInput?.getClanTag() ?? null,
