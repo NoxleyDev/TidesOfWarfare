@@ -1494,6 +1494,9 @@ export class PlayerImpl implements Player {
     if (!this.canBuildUnitType(unit.type())) {
       return false;
     }
+    const baseCost = this.mg.unitInfo(unit.type()).cost(this.mg, this);
+    const cost = this.mg.config().activeChaosEvent() === "economic_crisis" ? baseCost * 125n / 100n : baseCost;
+    if (!this.canBuildUnitType(unit.type(), cost)) return false;
     if (!this.isUnitValidToUpgrade(unit)) {
       return false;
     }
@@ -1501,7 +1504,8 @@ export class PlayerImpl implements Player {
   }
 
   upgradeUnit(unit: Unit) {
-    const cost = this.mg.unitInfo(unit.type()).cost(this.mg, this);
+    const baseCost = this.mg.unitInfo(unit.type()).cost(this.mg, this);
+    const cost = this.mg.config().activeChaosEvent() === "economic_crisis" ? baseCost * 125n / 100n : baseCost;
     this.removeGold(cost);
     unit.increaseLevel();
     this.recordUnitConstructed(unit.type());
@@ -1536,7 +1540,7 @@ export class PlayerImpl implements Player {
           const existingUnit = this.findExistingUnitToUpgrade(u, tile);
           if (
             existingUnit !== false &&
-            this.isUnitValidToUpgrade(existingUnit)
+            this.canUpgradeUnit(existingUnit)
           ) {
             canUpgrade = existingUnit.id();
           }
@@ -1554,7 +1558,8 @@ export class PlayerImpl implements Player {
         upgradeCosts = new Array<Gold>(MAX_UPGRADE_AMOUNT);
         let total = 0n;
         for (let n = 0; n < MAX_UPGRADE_AMOUNT; n++) {
-          total += config.unitInfo(u).cost(mg, this, n);
+          const cost = config.unitInfo(u).cost(mg, this, n);
+          total += config.activeChaosEvent() === "economic_crisis" ? cost * 125n / 100n : cost;
           upgradeCosts[n] = total;
         }
       }
