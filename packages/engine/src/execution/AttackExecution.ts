@@ -345,7 +345,16 @@ export class AttackExecution implements Execution {
         .attackLogic(
           this.attackLogicInput(troopCount, tileToConquer, borderSize),
         );
-      tickBudget -= tickFraction;
+      const config = this.mg.config();
+      const event = config.activeChaosEvent();
+      let speed = event === "war_spirit" ? 1.15 : event === "aurora" ? 1.1 : 1;
+      const site = config.activeChaosSite();
+      if (event === "volcanic_activity" && site !== null) {
+        const dx = this.map.x(tileToConquer) - this.map.x(site);
+        const dy = this.map.y(tileToConquer) - this.map.y(site);
+        if (dx * dx + dy * dy <= 20 * 20) speed = 0.6;
+      }
+      tickBudget -= tickFraction / speed;
       troopCount -= attackerTroopLoss;
       this.attack.setTroops(troopCount);
       if (targetPlayer) {
