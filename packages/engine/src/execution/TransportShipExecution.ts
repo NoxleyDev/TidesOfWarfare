@@ -190,7 +190,10 @@ export class TransportShipExecution implements Execution {
       this.active = false;
       return;
     }
-    if (ticks - this.lastMove < this.ticksPerMove) {
+    const event = this.mg.config().activeChaosEvent();
+    const speed = event === "dangerous_tides" ? 0.65 : event === "clear_skies" ? 1.25 : 1;
+    const steps = Math.floor((ticks + 1) * speed) - Math.floor(ticks * speed);
+    if (steps === 0 || ticks - this.lastMove < this.ticksPerMove) {
       return;
     }
     this.lastMove = ticks;
@@ -294,6 +297,10 @@ export class TransportShipExecution implements Execution {
         return;
       case PathStatus.NEXT:
         this.boat.move(result.node);
+        if (steps > 1) {
+          const next = this.pathFinder.next(this.boat.tile(), this.dst);
+          if (next.status === PathStatus.NEXT) this.boat.move(next.node);
+        }
         break;
       case PathStatus.NOT_FOUND: {
         // TODO: add to poisoned port list
