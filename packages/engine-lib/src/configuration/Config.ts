@@ -3,6 +3,7 @@ import {
   GameType,
   PlayerType,
   Tick,
+  SoloMode,
   UnitInfo,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
@@ -332,7 +333,17 @@ export class Config {
     return this.troopCap(player, false);
   }
 
+  isFastSolo(): boolean {
+    return this._gameConfig.gameType === GameType.Singleplayer &&
+      this._gameConfig.soloMode === SoloMode.Fast;
+  }
+
   private troopCap(player: PlayerLike, withCities: boolean): number {
+    const cap = this.baseTroopCap(player, withCities);
+    return this.isFastSolo() ? cap * 1.25 : cap;
+  }
+
+  private baseTroopCap(player: PlayerLike, withCities: boolean): number {
     const cityTroops = withCities
       ? player
           .units(UnitType.City)
