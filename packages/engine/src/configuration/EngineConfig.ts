@@ -3,6 +3,8 @@ import {
   Gold,
   PlayerInfo,
   PlayerType,
+  GameType,
+  SoloMode,
   TerrainType,
   TerraNullius,
   Tick,
@@ -233,6 +235,11 @@ export class EngineConfig extends Config {
     return 1 + (0.5 * within((6 - levels) / 5, 0, 1)) / levels;
   }
 
+  isChaosSolo(): boolean {
+    return this._gameConfig.gameType === GameType.Singleplayer &&
+      this._gameConfig.soloMode === SoloMode.Chaos;
+  }
+
   trainGold(
     rel: "self" | "team" | "ally" | "other",
     citiesVisited: number,
@@ -247,10 +254,10 @@ export class EngineConfig extends Config {
         break;
       case "team":
       case "other":
-        baseGold = 25_000;
+        baseGold = this.isChaosSolo() ? 35_000 : 25_000;
         break;
       case "self":
-        baseGold = 10_000;
+        baseGold = this.isChaosSolo() ? 15_000 : 10_000;
         break;
     }
     const distPenalty = citiesVisited * 5_000;
@@ -409,10 +416,14 @@ export class EngineConfig extends Config {
   private goldMultiplierFor(player: PlayerLike): number {
     const base = this.goldMultiplier();
     const hc = this._gameConfig.hostCheats;
-    if (hc?.goldMultiplier && player.isLobbyCreator()) {
-      return hc.goldMultiplier;
-    }
-    return base;
+    const multiplier = hc?.goldMultiplier && player.isLobbyCreator() ? hc.goldMultiplier : base;
+    const event = this.activeChaosEvent();
+    const eventMultiplier = event === "golden_age" ? 1.5
+      : event === "tax_rise" ? 0.7
+      : event === "trade_caravan" ? 1.2
+      : event === "economic_crisis" ? 0.65
+      : event === "aurora" ? 1.35 : 1;
+    return multiplier * eventMultiplier;
   }
 
   public conquerGoldAmount(captured: PlayerLike): Gold {
@@ -523,6 +534,10 @@ export class EngineConfig extends Config {
   attackLogic(input: AttackLogicInput): AttackLogicResult {
     const { attackTroops, attacker, defender } = input;
     let { mag, tileCost } = terrainAttackBase(input.terrain);
+    const event = this.activeChaosEvent();
+    if (event === "fortification" && defender !== null) mag *= 1.3;
+    if (event === "war_spirit") mag /= 1.2;
+
 
     if (defender !== null && input.defenderHasDefensePost) {
       mag *= this.defensePostDefenseBonus();
@@ -537,7 +552,7 @@ export class EngineConfig extends Config {
     if (defender === null) {
       const tickBudget = input.borderSize * 2;
       return {
-        attackerTroopLoss: mag / (attacker.type === PlayerType.Bot ? 10 : 5),
+        attackerTroopLoss: mag / (attacker.type === PlayerType.Bot ? 10 : 5) * (event === "storm" ? 1.25 : 1),
         defenderTroopLoss: 0,
         tickFraction:
           within(
@@ -601,7 +616,7 @@ export class EngineConfig extends Config {
       LARGE_ATTACKER_SPEED_DEPTH,
     );
     return {
-      attackerTroopLoss,
+      attackerTroopLoss: attackerTroopLoss * (event === "storm" ? 1.25 : 1),
       defenderTroopLoss,
       tickFraction:
         (speedCost *
@@ -666,7 +681,8 @@ export class EngineConfig extends Config {
   }
 
   goldAdditionRate(player: PlayerLike, tick: number = 0): Gold {
-    const multiplier = this.goldMultiplierFor(player) * (this.isFastSolo() ? 1.25 : 1);
+    const production = this.activeChaosEvent() === "tax_rise" || this.activeChaosEvent() === "heat_wave" ? 0.85 : 1;
+    const multiplier = this.goldMultiplierFor(player) * (this.isFastSolo() ? 1.25 : 1) * production;
     let baseRate: bigint;
     if (player.type() === PlayerType.Bot) {
       baseRate = 50n;
@@ -674,7 +690,7 @@ export class EngineConfig extends Config {
       baseRate = 100n;
     }
     const rate = Number(baseRate) * multiplier;
-    if (this.isFastSolo()) {
+    if (this.isFastSolo() || this.activeChaosEvent() !== null) {
       return BigInt(Math.floor(rate * (tick + 1)) - Math.floor(rate * tick));
     }
     return BigInt(Math.floor(rate));
