@@ -4,6 +4,7 @@ import {
   GameMapType,
   GameMode,
   GameType,
+  SoloMode,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
 import { TeamCountConfig } from "@openfront/engine-api/Schemas";
@@ -51,6 +52,7 @@ const DEFAULT_OPTIONS = {
   instantBuild: false,
   randomSpawn: false,
   useRandomMap: false,
+  soloMode: SoloMode.Classic,
   gameMode: GameMode.FFA,
   teamCount: 2 as TeamCountConfig,
   goldMultiplier: false,
@@ -86,6 +88,7 @@ export class SinglePlayerModal extends BaseModal {
   @state() private instantBuild: boolean = DEFAULT_OPTIONS.instantBuild;
   @state() private randomSpawn: boolean = DEFAULT_OPTIONS.randomSpawn;
   @state() private useRandomMap: boolean = DEFAULT_OPTIONS.useRandomMap;
+  @state() private soloMode: SoloMode = DEFAULT_OPTIONS.soloMode;
   @state() private gameMode: GameMode = DEFAULT_OPTIONS.gameMode;
   @state() private teamCount: TeamCountConfig = DEFAULT_OPTIONS.teamCount;
   @state() private goldMultiplier: boolean = DEFAULT_OPTIONS.goldMultiplier;
@@ -229,6 +232,7 @@ export class SinglePlayerModal extends BaseModal {
             class="block"
             .sectionGapClass=${"space-y-6"}
             .settings=${{
+              soloMode: { selected: this.soloMode },
               map: {
                 selected: this.selectedMap,
                 useRandom: this.useRandomMap,
@@ -299,6 +303,7 @@ export class SinglePlayerModal extends BaseModal {
             @difficulty-selected=${this.handleConfigDifficultySelected}
             @doomsday-clock-speed-selected=${this
               .handleConfigDoomsdayClockSpeedSelected}
+            @solo-mode-selected=${(e: CustomEvent<{ mode: SoloMode }>) => { this.soloMode = e.detail.mode; }}
             @game-mode-selected=${this.handleConfigGameModeSelected}
             @team-count-selected=${this.handleConfigTeamCountSelected}
             @bots-changed=${this.handleBotsChange}
@@ -368,6 +373,7 @@ export class SinglePlayerModal extends BaseModal {
     this.starting = false;
     this.selectedMap = DEFAULT_OPTIONS.selectedMap;
     this.selectedDifficulty = DEFAULT_OPTIONS.selectedDifficulty;
+    this.soloMode = DEFAULT_OPTIONS.soloMode;
     this.gameMode = DEFAULT_OPTIONS.gameMode;
     this.useRandomMap = DEFAULT_OPTIONS.useRandomMap;
     this.bots = DEFAULT_OPTIONS.bots;
@@ -757,6 +763,7 @@ export class SinglePlayerModal extends BaseModal {
                   : GameMapSize.Normal,
                 gameType: GameType.Singleplayer,
                 gameMode: this.gameMode,
+                soloMode: this.soloMode,
                 playerTeams: this.teamCount,
                 difficulty: this.selectedDifficulty,
                 maxTimerValue: finalMaxTimerValue,
