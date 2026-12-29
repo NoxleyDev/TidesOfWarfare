@@ -13,6 +13,7 @@ import {
   MAX_UPGRADE_AMOUNT,
   Quads,
   RankedType,
+  SoloMode,
   Trios,
   UnitType,
 } from "./game/GameTypes";
@@ -262,6 +263,7 @@ export const GameConfigSchema = z.object({
   donateTroops: z.boolean(), // Configures donations to humans only
   gameType: z.enum(GameType),
   gameMode: z.enum(GameMode),
+  soloMode: z.enum(SoloMode).optional(),
   rankedType: z.enum(RankedType).optional(), // Only set for ranked games.
   gameMapSize: z.enum(GameMapSize),
   doomsdayClock: DoomsdayClockConfigSchema.optional(),
